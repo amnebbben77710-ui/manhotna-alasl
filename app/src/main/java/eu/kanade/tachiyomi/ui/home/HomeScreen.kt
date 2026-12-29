@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.home
 
 import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -176,9 +177,6 @@ fun HomeScreen() {
         val tabStateHolder = rememberSaveableStateHolder()
         NavigatorDisplay(
             navigator = tabNavigator,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
             entryDecorators = listOf(
                 remember(tabStateHolder) {
                     NavEntryDecorator { entry ->
@@ -318,7 +316,7 @@ sealed interface TabEvent {
     data class Library(val mangaIdToOpen: Long? = null, val query: String? = null) : TabEvent
     data object Updates : TabEvent
     data object History : TabEvent
-    data object Browse : TabEvent
+    data class Browse(val toExtensions: Boolean = false) : TabEvent
     data class More(val toDownloads: Boolean) : TabEvent
 }
 
