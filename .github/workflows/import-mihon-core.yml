@@ -45,7 +45,7 @@ jobs:
 
           strings = Path("i18n/src/commonMain/moko-resources/base/strings.xml")
           text = strings.read_text()
-          text, count = re.subn(r'(<string name="app_name" translatable="false">).*?(</string>)', r'\\1مانهوتنا الأصل\\2', text, count=1)
+          text, count = re.subn(r'(<string name="app_name" translatable="false">).*?(</string>)', r'\1مانهوتنا الأصل\2', text, count=1)
           if count != 1:
               raise SystemExit("Could not safely locate app display name")
           strings.write_text(text)
