@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "Manhotna Alasl"
+rootProject.name = "Manhotna-Alasl"
 include(":app")
 include(":baseline-profile")
 include(":core-metadata")
