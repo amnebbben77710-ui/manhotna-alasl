@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -175,7 +176,12 @@ fun HomeScreen() {
         },
     ) { innerPadding ->
         val tabStateHolder = rememberSaveableStateHolder()
-        NavigatorDisplay(
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            NavigatorDisplay(
             navigator = tabNavigator,
             entryDecorators = listOf(
                 remember(tabStateHolder) {
@@ -195,7 +201,8 @@ fun HomeScreen() {
                 entry<TopLevelRoute.Browse> { BrowseTab() }
                 entry<TopLevelRoute.More> { MoreTab() }
             },
-        )
+            )
+        }
     }
 
     ResultEffect<TabEvent> {
