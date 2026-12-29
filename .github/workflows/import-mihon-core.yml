@@ -30,7 +30,7 @@ jobs:
           git clone --depth 1 https://github.com/mihonapp/mihon.git /tmp/mihon
           rsync -a --delete \
             --exclude='.git' \
-            --exclude='.github/workflows/import-mihon-core.yml' \
+            --exclude='.github/' \
             /tmp/mihon/ ./
           python3 - <<'PY'
           from pathlib import Path
