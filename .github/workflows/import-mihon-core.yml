@@ -38,7 +38,7 @@ jobs:
 
           gradle = Path("app/build.gradle.kts")
           text = gradle.read_text()
-          text, count = re.subn(r'applicationId = "app\\.mihon"', 'applicationId = "app.manhotna.alasl"', text, count=1)
+          text, count = re.subn(r'applicationId = "app\.mihon"', 'applicationId = "app.manhotna.alasl"', text, count=1)
           if count != 1:
               raise SystemExit("Could not safely locate Mihon applicationId")
           gradle.write_text(text)
