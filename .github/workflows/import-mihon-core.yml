@@ -71,7 +71,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build release APK
-        run: ./gradlew assembleRelease -Pdist=ci --stacktrace
+        run: ./gradlew assembleRelease -Pdist=ci -Pinclude-telemetry=false --stacktrace
 
       - name: Upload APK artifact
         if: success()
