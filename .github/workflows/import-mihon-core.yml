@@ -79,8 +79,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
-          test -n "$APK"
+          APK="$(find app/build/outputs/apk -type f -iname '*universal*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "Universal APK was not produced; available APK files:"
+            find app/build/outputs/apk -type f -name '*.apk' -print
+            exit 1
+          fi
           TAG="apk-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" "$APK" \
             --title "مانهوتنا الأصل - APK ${GITHUB_RUN_NUMBER}" \
