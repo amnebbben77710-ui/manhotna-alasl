@@ -1,0 +1,80 @@
+name: Import Mihon source engine and build Manhotna Alasl
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-mihon-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manhotna-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout new project
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Import licensed Mihon foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/mihonapp/mihon.git /tmp/mihon
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github/workflows/import-mihon-core.yml' \
+            /tmp/mihon/ ./
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path("app/build.gradle.kts")
+          text = gradle.read_text()
+          text, count = re.subn(r'applicationId = "app\\.mihon"', 'applicationId = "app.manhotna.alasl"', text, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely locate Mihon applicationId")
+          gradle.write_text(text)
+
+          strings = Path("i18n/src/commonMain/moko-resources/base/strings.xml")
+          text = strings.read_text()
+          text, count = re.subn(r'(<string name="app_name" translatable="false">).*?(</string>)', r'\\1مانهوتنا الأصل\\2', text, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely locate app display name")
+          strings.write_text(text)
+          PY
+          git add -A
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Import Mihon source engine for Manhotna Alasl"
+            git push origin HEAD:main
+          fi
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease -Pdist=ci --stacktrace
+
+      - name: Upload APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manhotna-alasl-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
