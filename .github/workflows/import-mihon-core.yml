@@ -73,19 +73,45 @@ jobs:
       - name: Build release APK
         run: ./gradlew assembleRelease -Pdist=ci -Pinclude-telemetry=false --stacktrace
 
+      - name: Verify APK package before publishing
+        id: verify-apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk -type f -iname '*universal*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "Universal APK was not produced. APK files found:"
+            find app/build/outputs/apk -type f -name '*.apk' -print
+            exit 1
+          fi
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          test -s "$APK"
+          file "$APK"
+          ls -lh "$APK"
+          unzip -t "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$BUILD_TOOLS/apksigner"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -q "package: name='app.manhotna.alasl'" /tmp/apk-badging.txt
+          grep -q "launchable-activity:" /tmp/apk-badging.txt
+          unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|arm64-v8a)/' | head -n 20 || true
+
+      - name: Keep verified APK as a downloadable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: manhotna-verified-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publish direct APK download
         if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          APK="$(find app/build/outputs/apk -type f -iname '*universal*.apk' -print -quit)"
-          if [ -z "$APK" ]; then
-            echo "Universal APK was not produced; available APK files:"
-            find app/build/outputs/apk -type f -name '*.apk' -print
-            exit 1
-          fi
           TAG="apk-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          gh release create "$TAG" "$APK" \
+          gh release create "$TAG" "$APK_PATH" \
             --title "مانهوتنا الأصل - APK ${GITHUB_RUN_NUMBER}" \
-            --notes "ملف APK مباشر للتثبيت على Android."
+            --notes "ملف APK تم التحقق من سلامة بنيته وتوقيعه قبل النشر."
