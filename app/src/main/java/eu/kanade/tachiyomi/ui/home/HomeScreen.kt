@@ -190,8 +190,8 @@ fun HomeScreen() {
                 },
                 rememberPredictiveBackNavEntryDecorator(tabNavigator),
             ),
-            transitionSpec = { spec },
-            popTransitionSpec = { spec },
+            transitionSpec = { SPEC },
+            popTransitionSpec = { SPEC },
             predictivePopTransitionSpec = { predictiveBackPop() },
             entryProvider = entryProvider {
                 entry<TopLevelRoute.Library> { LibraryTab() }
@@ -335,7 +335,7 @@ data class TabOptions(
     val icon: Painter,
 )
 
-private val spec = materialFadeThroughIn(
+private val SPEC = materialFadeThroughIn(
     initialScale = 1f,
     durationMillis = TabFadeDuration,
 ) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
