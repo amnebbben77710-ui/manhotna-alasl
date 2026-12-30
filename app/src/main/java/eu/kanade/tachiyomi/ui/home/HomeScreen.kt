@@ -326,7 +326,7 @@ sealed interface TabEvent {
     data class More(val toDownloads: Boolean) : TabEvent
 }
 
-private const val TabFadeDuration = 200
+private const val TAB_FADE_DURATION = 200
 
 data class ShowBottomNavEvent(val visible: Boolean)
 
@@ -337,8 +337,8 @@ data class TabOptions(
 
 private val SPEC = materialFadeThroughIn(
     initialScale = 1f,
-    durationMillis = TabFadeDuration,
-) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
+    durationMillis = TAB_FADE_DURATION,
+) togetherWith materialFadeThroughOut(durationMillis = TAB_FADE_DURATION)
 
 private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Library,
