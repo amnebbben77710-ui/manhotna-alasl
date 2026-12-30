@@ -196,25 +196,25 @@ fun HomeScreen() {
                 .padding(innerPadding),
         ) {
             NavigatorDisplay(
-            navigator = tabNavigator,
-            entryDecorators = listOf(
-                remember(tabStateHolder) {
-                    NavEntryDecorator { entry ->
-                        tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
-                    }
+                navigator = tabNavigator,
+                entryDecorators = listOf(
+                    remember(tabStateHolder) {
+                        NavEntryDecorator { entry ->
+                            tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
+                        }
+                    },
+                    rememberPredictiveBackNavEntryDecorator(tabNavigator),
+                ),
+                transitionSpec = { SPEC },
+                popTransitionSpec = { SPEC },
+                predictivePopTransitionSpec = { predictiveBackPop() },
+                entryProvider = entryProvider {
+                    entry<TopLevelRoute.Library> { LibraryTab() }
+                    entry<TopLevelRoute.Updates> { UpdatesTab() }
+                    entry<TopLevelRoute.History> { HistoryTab() }
+                    entry<TopLevelRoute.Browse> { BrowseTab() }
+                    entry<TopLevelRoute.More> { MoreTab() }
                 },
-                rememberPredictiveBackNavEntryDecorator(tabNavigator),
-            ),
-            transitionSpec = { SPEC },
-            popTransitionSpec = { SPEC },
-            predictivePopTransitionSpec = { predictiveBackPop() },
-            entryProvider = entryProvider {
-                entry<TopLevelRoute.Library> { LibraryTab() }
-                entry<TopLevelRoute.Updates> { UpdatesTab() }
-                entry<TopLevelRoute.History> { HistoryTab() }
-                entry<TopLevelRoute.Browse> { BrowseTab() }
-                entry<TopLevelRoute.More> { MoreTab() }
-            },
             )
         }
     }
