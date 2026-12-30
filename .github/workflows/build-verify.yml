@@ -2,7 +2,7 @@ name: Verify Manhotna Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     paths:
       - ".github/workflows/build-verify.yml"
       - "app/**"
