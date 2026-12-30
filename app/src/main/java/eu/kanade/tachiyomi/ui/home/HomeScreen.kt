@@ -63,6 +63,8 @@ import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
+import soup.compose.material.motion.animation.materialFadeThroughIn
+import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
